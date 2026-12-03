@@ -1,0 +1,116 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NotePad</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#000000">
+<style>
+*{box-sizing:border-box;margin:0;font-family:"Segoe UI",system-ui,sans-serif}
+html,body{height:100%;background:#000;color:#fff;overflow:hidden}
+button,select,input{color:#fff;background:#1a1a1a;border:1px solid #333;border-radius:10px;padding:6px 11px;font-size:14px;outline:0;cursor:pointer}
+button:hover,select:hover{background:#2c2c2c}select option{background:#111}
+input[type=color]{padding:0;width:32px;height:30px}
+.glass{background:#0b0b0b;border:1px solid #242424;border-radius:18px}
+.sp{flex:1}.on{background:#3a3a3a!important}
+#home{height:100%;display:flex;align-items:center;justify-content:center;overflow:auto;padding:16px}
+#card{width:min(560px,100%);padding:34px;text-align:center}
+#card h1{font-size:46px;margin-bottom:2px}#card .sub{opacity:.55;margin-bottom:18px}
+#me{display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:20px;cursor:pointer}
+#av{width:56px;height:56px;border-radius:50%;object-fit:cover;padding:0;font-weight:700;font-size:20px;overflow:hidden}
+#hn{opacity:.75;font-size:14px}
+#card>button{width:100%;margin:5px 0;padding:12px;font-size:15px}
+#rec{margin-top:12px;text-align:left;font-size:13px}#rec small{opacity:.55;display:block;margin-bottom:4px}#rec button{width:100%;margin:3px 0;text-align:left}
+.clk{margin-top:16px;font-size:13px;opacity:.6}
+#keys{margin-top:12px;font-size:12px;opacity:.5;line-height:1.8}
+#app{display:none;height:100%;flex-direction:column}
+.bar{display:flex;align-items:center;gap:8px;padding:8px 12px;flex-wrap:wrap;background:#0b0b0b;border-bottom:1px solid #242424}
+#fn{opacity:.8;font-size:14px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sd{opacity:.45;font-size:12px}
+#stats{display:none;gap:12px;font-size:13px;opacity:.85}
+#main{flex:1;display:flex;min-height:0}
+#side{width:250px;flex:none;padding:10px;overflow:auto;background:#0b0b0b;border-right:1px solid #242424;display:flex;flex-direction:column;gap:6px}
+#side.hid,#rz.hid{display:none}
+#sh{display:flex;gap:6px}#sh button{flex:1;padding:6px 4px;font-size:13px}
+#side h4{font-size:12px;opacity:.6;text-transform:uppercase;cursor:pointer}
+.it{padding:6px 10px;border-radius:8px;cursor:pointer;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.it:hover{background:#222}
+#rz{width:6px;margin-left:-3px;cursor:col-resize;z-index:2;flex:none}#rz:hover,#rz.d{background:#444}
+#ed-wrap{flex:1;min-width:0;overflow:auto;display:flex;align-items:stretch;background:#050505}
+#gut{flex:none;position:sticky;left:0;z-index:1;width:58px;background:#111;border-right:1px solid #2a2a2a;color:#888;font:13px monospace;text-align:right;user-select:none}
+#gut div{position:absolute;right:12px;padding-top:2px}
+#ed{flex:1;min-width:0;padding:24px;outline:0;font:16px/1.7 Consolas,monospace;position:relative;word-break:break-word}
+#modal{display:none;position:fixed;inset:0;z-index:9;align-items:center;justify-content:center;background:rgba(0,0,0,.7)}
+#pf{padding:26px;width:320px;display:flex;flex-direction:column;gap:12px;align-items:center}
+#toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);padding:10px 20px;display:none;z-index:10}
+</style></head><body>
+<div id="home"><div id="card" class="glass"><h1>NotePad</h1><div class="sub">Simple. Fast. Offline.</div>
+<div id="me"><button id="av">?</button><span id="hn"></span></div>
+<button id="hNewFile">📄 New File</button><button id="hNewFolder">📁 New Folder</button><button id="hOpen">📂 Open Existing / Previous Folder</button>
+<div id="rec"></div><div class="clk"></div>
+<div id="keys">Ctrl+S Save · Alt+N New File · Alt+F New Folder · Alt+O Open Folder · Alt+B Hide/Show Side Panel<br>Alt+W Word Count · Ctrl+B Bold · Ctrl+I Italic · Ctrl+U Underline · Ctrl+Z / Ctrl+Y Undo / Redo</div></div></div>
+<div id="app">
+<div class="bar"><button id="tg" title="Show / hide folders (Alt+B)">☰</button><button id="logo">🏠 Home</button><span id="fn">Untitled</span><span id="sd">Not saved</span>
+<select id="ff"><option>Consolas</option><option>Segoe UI</option><option>Arial</option><option>Georgia</option><option>Times New Roman</option><option>Courier New</option><option>Verdana</option><option>Comic Sans MS</option></select>
+<select id="fs"><option>12</option><option>14</option><option selected>16</option><option>18</option><option>20</option><option>24</option><option>28</option><option>36</option><option>48</option></select>
+<button data-c="bold"><b>B</b></button><button data-c="italic"><i>I</i></button><button data-c="underline"><u>U</u></button><button data-c="strikeThrough"><s>S</s></button>
+<button data-c="justifyLeft">⇤</button><button data-c="justifyCenter">↔</button><button data-c="justifyRight">⇥</button><input type="color" id="col" value="#ffffff" title="Text color">
+<button id="bWC">Word Count</button><span id="stats"><span id="sW"></span><span id="sC"></span><span id="sL"></span></span>
+<span class="sp"></span><span class="clk" style="margin:0"></span><button id="bSave">💾 Save</button></div>
+<div id="main"><div id="side"><div id="sh"><button id="sNew" title="New file">+ File</button><button id="sFold" title="New folder">+ Folder</button><button id="sOpen" title="Open folder">Open</button></div><h4 id="rn">No folder opened</h4><div id="tree"></div></div>
+<div id="rz"></div><div id="ed-wrap"><div id="gut"></div><div id="ed" contenteditable="true" spellcheck="true"></div></div></div>
+</div>
+<div id="modal"><div id="pf" class="glass"><h3>Profile</h3><img id="pimg" style="width:90px;height:90px;border-radius:50%;object-fit:cover;background:#222">
+<input type="file" id="pfile" accept="image/*"><input id="pname" placeholder="Your name"><button id="psave">Save</button></div></div>
+<div id="toast" class="glass"></div>
+<script>
+const $=s=>document.querySelector(s),ed=$('#ed');let root=null,selDir=null,cur=null,dirty=false;
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',1800)};
+/* storage for folder handles */
+const db=()=>new Promise(r=>{const q=indexedDB.open('np',1);q.onupgradeneeded=()=>q.result.createObjectStore('h');q.onsuccess=()=>r(q.result)});
+const put=async(k,v)=>{(await db()).transaction('h','readwrite').objectStore('h').put(v,k)};
+const get=async k=>{const d=await db();return new Promise(r=>{const q=d.transaction('h').objectStore('h').get(k);q.onsuccess=()=>r(q.result)})};
+/* editor basics */
+document.execCommand('defaultParagraphSeparator',false,'div');document.execCommand('styleWithCSS',false,true);
+ed.innerHTML='<div><br></div>';
+function lines(){const g=$('#gut');g.innerHTML='';[...ed.children].forEach((c,i)=>{const n=document.createElement('div');n.textContent=i+1;n.style.top=c.offsetTop+'px';g.append(n)});}
+function stats(){const t=ed.innerText.replace(/\n$/,'').trim();$('#sW').textContent='Words: '+(t?t.split(/\s+/).length:0);$('#sC').textContent='Characters: '+ed.innerText.replace(/\n/g,'').length;$('#sL').textContent='Lines: '+ed.children.length}
+ed.addEventListener('input',()=>{if(!ed.firstChild||[...ed.childNodes].some(n=>n.nodeType==3))document.execCommand('formatBlock',false,'div');dirty=true;$('#sd').textContent='Unsaved changes';lines();stats()});
+new ResizeObserver(lines).observe(ed);
+$('#bWC').onclick=()=>{const s=$('#stats');const on=s.style.display=='flex';s.style.display=on?'none':'flex';$('#bWC').classList.toggle('on',!on);stats()};
+/* formatting */
+document.querySelectorAll('[data-c]').forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>{document.execCommand(b.dataset.c);ed.focus()}});
+$('#ff').onchange=e=>{ed.focus();document.execCommand('fontName',false,e.target.value)};
+$('#fs').onchange=e=>{ed.focus();document.execCommand('fontSize',false,7);ed.querySelectorAll('font[size="7"]').forEach(f=>{f.removeAttribute('size');f.style.fontSize=e.target.value+'px'});ed.querySelectorAll('span').forEach(s=>{if(s.style.fontSize=='xxx-large')s.style.fontSize=e.target.value+'px'})};
+$('#col').oninput=e=>{document.execCommand('foreColor',false,e.target.value)};
+['#ff','#fs','#col'].forEach(s=>{});
+
+/* files & folders */
+async function openRoot(h){if(await h.requestPermission({mode:'readwrite'})!='granted')return;root=selDir=h;show('ed');
+ let r=(await get('recent'))||[];const k=[];for(const x of r)if(!(await x.isSameEntry(h)))k.push(x);k.unshift(h);await put('recent',k.slice(0,6));refresh()}
+async function refresh(){if(!root)return;$('#rn').textContent='📂 '+root.name+(selDir&&selDir!==root?' › '+selDir.name:'');await tree(root,$('#tree'),0)}
+async function tree(dir,el,d){el.innerHTML='';const a=[];for await(const [n,h] of dir.entries())a.push(h);a.sort((x,y)=>x.kind==y.kind?x.name.localeCompare(y.name):x.kind<y.kind?-1:1);
+ for(const h of a){const r=document.createElement('div');r.className='it';r.style.paddingLeft=(10+d*14)+'px';r.textContent=(h.kind=='directory'?'📁 ':'📄 ')+h.name;el.append(r);
+  if(h.kind=='directory'){const s=document.createElement('div');el.append(s);let o=false;r.onclick=async()=>{selDir=h;$('#rn').textContent='📂 '+root.name+' › '+h.name;if(o){s.innerHTML='';o=false}else{await tree(h,s,d+1);o=true}}}
+  else r.onclick=()=>openFile(h)}}
+$('#rn').onclick=()=>{selDir=root;refresh()};
+function load(t,txt){if(txt)ed.innerHTML=t.split('\n').map(l=>'<div>'+(l?esc(l):'<br>')+'</div>').join('');else{const d=new DOMParser().parseFromString(t,'text/html');d.querySelectorAll('script,iframe').forEach(s=>s.remove());d.querySelectorAll('*').forEach(e=>[...e.attributes].forEach(a=>/^on/i.test(a.name)&&e.removeAttribute(a.name)));ed.innerHTML=d.body.innerHTML.trim()||'<div><br></div>'}lines();stats()}
+async function openFile(h){if(dirty&&!confirm('Unsaved changes will be lost. Continue?'))return;load(await (await h.getFile()).text(),/\.(txt|md|js|py|json|css)$/i.test(h.name));cur=h;dirty=false;$('#fn').textContent=h.name;$('#sd').textContent='Opened';show('ed')}
+function newFile(){if(dirty&&!confirm('Unsaved changes will be lost. Continue?'))return;cur=null;dirty=false;ed.innerHTML='<div><br></div>';$('#fn').textContent='Untitled';show('ed');lines();stats();ed.focus()}
+async function newFolder(){try{if(!root){const p=await showDirectoryPicker({mode:'readwrite'});const n=prompt('Folder name','NotePad Files');if(!n)return;openRoot(await p.getDirectoryHandle(n,{create:true}))}else{const n=prompt('New folder name (inside '+(selDir||root).name+')');if(!n)return;await (selDir||root).getDirectoryHandle(n,{create:true});refresh()}}catch(e){}}
+async function openFolder(){try{openRoot(await showDirectoryPicker({mode:'readwrite'}))}catch(e){}}
+async function save(as){try{let h=cur;if(!h||as){if(selDir){let n=prompt('File name','Untitled.html');if(!n)return;if(!/\.\w+$/.test(n))n+='.html';h=await selDir.getFileHandle(n,{create:true})}else h=await showSaveFilePicker({suggestedName:'Untitled.html',types:[{accept:{'text/html':['.html'],'text/plain':['.txt']}}]})}
+ const w=await h.createWritable();await w.write(/\.html?$/i.test(h.name)?'<!doctype html><meta charset="utf-8"><body>'+ed.innerHTML:ed.innerText);await w.close();cur=h;dirty=false;$('#fn').textContent=h.name;$('#sd').textContent='Saved ✔';toast('Saved');refresh()}catch(e){if(e.name!='AbortError')toast('Save failed')}}
+$('#sNew').onclick=$('#hNewFile').onclick=newFile;$('#sFold').onclick=$('#hNewFolder').onclick=newFolder;$('#sOpen').onclick=$('#hOpen').onclick=openFolder;$('#bSave').onclick=()=>save();
+function show(v){$('#home').style.display=v=='home'?'flex':'none';$('#app').style.display=v=='home'?'none':'flex';if(v!='home')lines()}
+function side(){const h=$('#side').classList.toggle('hid');$('#rz').classList.toggle('hid',h);lines()}$('#tg').onclick=side;
+$('#logo').onclick=()=>{show('home');recent()};
+async function recent(){const r=(await get('recent'))||[];$('#rec').innerHTML=r.length?'<small>Recent folders</small>':'';r.forEach(h=>{const b=document.createElement('button');b.textContent='📁 '+h.name;b.onclick=()=>openRoot(h);$('#rec').append(b)})}recent();
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(e.ctrlKey&&k=='s'){e.preventDefault();save(e.shiftKey)}else if(e.altKey&&k=='n'){e.preventDefault();newFile()}else if(e.altKey&&k=='f'){e.preventDefault();newFolder()}else if(e.altKey&&k=='o'){e.preventDefault();openFolder()}else if(e.altKey&&k=='b'){e.preventDefault();side()}else if(e.altKey&&k=='w'){e.preventDefault();$('#bWC').click()}});
+addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+/* sidebar resize */
+{const rz=$('#rz'),sd=$('#side');rz.onpointerdown=e=>{rz.setPointerCapture(e.pointerId);rz.classList.add('d');rz.onpointermove=m=>{sd.style.width=Math.max(60,Math.min(560,m.clientX-sd.getBoundingClientRect().left))+'px'}};rz.onpointerup=()=>{rz.classList.remove('d');rz.onpointermove=null}}
+/* clock */
+setInterval(()=>document.querySelectorAll('.clk').forEach(c=>c.textContent=new Date().toLocaleString([], {weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'})),1000);
+/* profile */
+function prof(){const n=localStorage.pn,p=localStorage.pp,a=$('#av');if(p){a.innerHTML='';const i=new Image();i.src=p;i.style.cssText='width:100%;height:100%;border-radius:50%;object-fit:cover';a.append(i)}else a.textContent=(n||'?')[0].toUpperCase();a.title=n||'Profile';$('#hn').textContent=n||'Tap to set your name & photo'}prof();
+$('#me').onclick=()=>{$('#pname').value=localStorage.pn||'';$('#pimg').src=localStorage.pp||'';$('#modal').style.display='flex'};
+$('#pfile').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),s=Math.min(i.width,i.height);x.drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,128,128);$('#pimg').src=c.toDataURL('image/jpeg',.8)};i.src=URL.createObjectURL(f)};
+$('#psave').onclick=()=>{localStorage.pn=$('#pname').value;if($('#pimg').src.startsWith('data:'))localStorage.pp=$('#pimg').src;$('#modal').style.display='none';prof()};
+$('#modal').onclick=e=>{if(e.target.id=='modal')e.target.style.display='none'};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
